@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hostel Mess Hub</title>
+<meta name="claude:search" content="A bilingual (English and Hindi) hostel mess hub for students. It shows which meal is on right now with a live countdown, the weekly menu, quick links to skip a meal or send feedback, and a searchable library of mess PDFs such as monthly accounts, rules and notices. Similar to a college canteen or mess portal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#16222a;--mute:#5b6b73;--line:#dbe4e0;--teal:#0e5a54;--teal2:#0b4540;--gold:#f2b705;--chili:#d64933;--soft:#e6f1ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1719;--card:#182226;--ink:#e8efed;--mute:#9fb0b0;--line:#2a3a3e;--teal:#3fb5a8;--teal2:#2f8f85;--soft:#1d2e2f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1719;--card:#182226;--ink:#e8efed;--mute:#9fb0b0;--line:#2a3a3e;--teal:#3fb5a8;--teal2:#2f8f85;--soft:#1d2e2f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Hind,"Noto Sans Devanagari",system-ui,sans-serif;padding-bottom:84px}
+h1,h2,h3{font-family:"Baloo 2",Hind,system-ui,sans-serif;margin:0;line-height:1.15}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 12px}
+.top h1{font-size:1.5rem;color:var(--teal)}
+.pill{display:flex;gap:4px;background:var(--soft);padding:3px;border-radius:99px}
+.pill button{border:0;background:transparent;padding:6px 12px;border-radius:99px;font-weight:600}
+.pill button.on{background:var(--teal);color:#fff}
+.hero{background:var(--teal);color:#fff;border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.hero small{opacity:.85;font-size:.95rem}
+.hero h2{font-size:2rem;margin:2px 0 6px}
+.count{display:inline-block;background:var(--gold);color:#2b2200;font-weight:600;padding:3px 12px;border-radius:99px;font-size:.92rem}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.16);padding:6px 12px;border-radius:10px;font-size:.95rem}
+.sub{margin:18px 2px 8px;font-size:1.15rem}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;gap:10px;align-items:center;font-weight:600;min-height:64px}
+.act span.i{font-size:1.5rem}
+.act:hover{border-color:var(--teal)}
+.day-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.day-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:12px;font-weight:600}
+.day-tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.day-tabs button.today{box-shadow:inset 0 -3px 0 var(--gold)}
+.meal{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:12px 14px;margin-top:10px}
+.meal.now{border-left-color:var(--gold);background:var(--soft)}
+.meal h3{font-size:1.05rem;display:flex;justify-content:space-between;gap:8px}
+.meal h3 em{font-style:normal;font-family:Hind,sans-serif;font-weight:500;font-size:.85rem;color:var(--mute)}
+.meal p{margin:4px 0 0;color:var(--ink)}
+input[type=search]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.cats button{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:99px;font-weight:600;font-size:.92rem}
+.cats button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.doc{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.doc:hover{border-color:var(--teal)}
+.doc .i{font-size:1.5rem}
+.doc b{display:block}
+.doc small{color:var(--mute)}
+.tag{margin-left:auto;font-size:.75rem;font-weight:600;background:var(--soft);color:var(--teal);padding:2px 8px;border-radius:6px;white-space:nowrap}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:8px 0 0;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav a{flex:1;max-width:160px;text-align:center;text-decoration:none;color:var(--mute);padding:6px 4px;border-radius:12px;font-size:.8rem;font-weight:600}
+nav a span{display:block;font-size:1.35rem;line-height:1.2}
+nav a.on{color:var(--teal);background:var(--soft)}
+.view{display:none}.view.on{display:block}
+#viewer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:env(safe-area-inset-top,0px) 10px 10px}
+#viewer.on{display:flex}
+.vbar{display:flex;gap:8px;align-items:center;padding:10px 0;flex-wrap:wrap}
+.vbar button,.vbar a{border:0;background:var(--teal);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600;text-decoration:none}
+.vbar a{background:var(--soft);color:var(--teal)}
+iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+.empty{text-align:center;color:var(--mute);padding:24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 id="t-title">Hostel Mess Hub</h1>
+    <div class="pill" role="group" aria-label="Language">
+      <button id="l-en" class="on">EN</button><button id="l-hi">हिं</button>
+    </div>
+  </div>
+
+  <section id="today" class="view on">
+    <div class="hero" aria-live="polite">
+      <small id="h-label"></small>
+      <h2 id="h-meal"></h2>
+      <span class="count" id="h-count"></span>
+      <div class="items" id="h-items"></div>
+    </div>
+    <h2 class="sub" id="t-quick">Quick actions</h2>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <section id="menu" class="view">
+    <h2 class="sub" id="t-week">Weekly menu</h2>
+    <div class="day-tabs" id="days"></div>
+    <div id="meals"></div>
+  </section>
+
+  <section id="docs" class="view">
+    <h2 class="sub" id="t-docs">Documents</h2>
+    <input type="search" id="q" aria-label="Search">
+    <div class="cats" id="cats"></div>
+    <div id="doclist"></div>
+  </section>
+
+  <section id="help" class="view">
+    <h2 class="sub" id="t-faq">Help and rules</h2>
+    <div id="faq"></div>
+  </section>
+</div>
+
+<nav aria-label="Main">
+  <a href="#today" data-v="today"><span>🏠</span><b id="n-today"></b></a>
+  <a href="#menu" data-v="menu"><span>🍽️</span><b id="n-menu"></b></a>
+  <a href="#docs" data-v="docs"><span>📄</span><b id="n-docs"></b></a>
+  <a href="#help" data-v="help"><span>💬</span><b id="n-help"></b></a>
+</nav>
+
+<div id="viewer" role="dialog" aria-modal="true">
+  <div class="vbar"><button id="vback"></button><a id="vopen" target="_blank" rel="noopener"></a><b id="vtitle"></b></div>
+  <iframe id="frame" title="PDF"></iframe>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================= 1. EDIT THIS SECTION ONLY ================= */
+// Paste your free Google Form links here (steps are in the guide).
+const LINKS = {
+  skip:     "",   // Google Form: skip a meal / mess off
+  guest:    "",   // Google Form: guest meal request
+  feedback: "",   // Google Form: rate food / give feedback
+  complaint:"",   // Google Form: complaint
+  whatsapp: ""    // e.g. https://wa.me/91XXXXXXXXXX  or your group invite link
+};
+
+// Meal timings (24-hour format)
+const MEALS = [
+  {k:"b", en:"Breakfast", hi:"नाश्ता",    s:[7,30],  e:[9,30]},
+  {k:"l", en:"Lunch",     hi:"दोपहर का भोजन", s:[12,0],  e:[14,0]},
+  {k:"s", en:"Snacks",    hi:"शाम का नाश्ता", s:[17,0],  e:[18,0]},
+  {k:"d", en:"Dinner",    hi:"रात का भोजन",  s:[19,30], e:[21,30]}
+];
+
+// Weekly menu. Format "English|हिन्दी", separate items with commas. Index 0 = Monday.
+const MENU = [
+ {b:"Poha, Tea|पोहा, चाय", l:"Dal, Rice, Roti, Aloo Gobhi|दाल, चावल, रोटी, आलू गोभी", s:"Samosa, Tea|समोसा, चाय", d:"Rajma, Rice, Roti, Salad|राजमा, चावल, रोटी, सलाद"},
+ {b:"Paratha, Curd|पराठा, दही", l:"Kadhi, Rice, Roti|कढ़ी, चावल, रोटी", s:"Biscuits, Tea|बिस्कुट, चाय", d:"Mix Veg, Dal, Roti|मिक्स वेज, दाल, रोटी"},
+ {b:"Idli Sambar|इडली सांभर", l:"Chole, Rice, Roti|छोले, चावल, रोटी", s:"Bread Pakora|ब्रेड पकौड़ा", d:"Paneer, Dal, Roti, Rice|पनीर, दाल, रोटी, चावल"},
+ {b:"Aloo Puri|आलू पूरी", l:"Dal Fry, Rice, Roti|दाल फ्राई, चावल, रोटी", s:"Maggi|मैगी", d:"Kofta, Roti, Rice|कोफ्ता, रोटी, चावल"},
+ {b:"Upma, Tea|उपमा, चाय", l:"Sambar, Rice, Roti|सांभर, चावल, रोटी", s:"Sprouts Chaat|स्प्राउट्स चाट", d:"Dal Makhani, Roti, Rice|दाल मखनी, रोटी, चावल"},
+ {b:"Chole Bhature|छोले भटूरे", l:"Veg Pulao, Raita|वेज पुलाव, रायता", s:"Pasta|पास्ता", d:"Kadhai Veg, Roti, Dal|कढ़ाई वेज, रोटी, दाल"},
+ {b:"Sandwich, Milk|सैंडविच, दूध", l:"Special Thali|स्पेशल थाली", s:"Tea, Namkeen|चाय, नमकीन", d:"Feast Night: Paneer, Sweet|फीस्ट नाइट: पनीर, मीठा"}
+];
+const DAYS = {en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], hi:["सोम","मंगल","बुध","गुरु","शुक्र","शनि","रवि"]};
+
+// PDFs. Replace YOUR_..._ID with the Google Drive file ID.
+const PDFS = [
+ {c:"accounts", t:"BOTH", en:"November 2026 income and expenses", hi:"नवंबर 2026 आय एवं व्यय", se:"Monthly balance sheet", sh:"मासिक बैलेंस शीट", id:"YOUR_NOV_FILE_ID"},
+ {c:"accounts", t:"BOTH", en:"October 2026 income and expenses",  hi:"अक्टूबर 2026 आय एवं व्यय", se:"Monthly balance sheet", sh:"मासिक बैलेंस शीट", id:"YOUR_OCT_FILE_ID"},
+ {c:"accounts", t:"BOTH", en:"September 2026 income and expenses",hi:"सितंबर 2026 आय एवं व्यय", se:"Monthly balance sheet", sh:"मासिक बैलेंस शीट", id:"1AB_wo20y_xHxJONcUgYMbbd5RLoi1w_k"},
+ {c:"menu",  t:"EN", en:"Weekly menu (English)", hi:"साप्ताहिक मेन्यू (अंग्रेज़ी)", se:"Full food chart", sh:"पूरा भोजन चार्ट", id:"YOUR_MENU_EN_FILE_ID"},
+ {c:"menu",  t:"HI", en:"Weekly menu (Hindi)",   hi:"साप्ताहिक मेन्यू (हिन्दी)",   se:"Full food chart", sh:"पूरा भोजन चार्ट", id:"YOUR_MENU_HI_FILE_ID"},
+ {c:"rules", t:"EN", en:"Mess rules (English)",  hi:"मेस नियम (अंग्रेज़ी)", se:"Rebate, guest and discipline rules", sh:"रिबेट, अतिथि और अनुशासन नियम", id:"1VKUVoZq4OYY6e97ayUEIxqmOU83uSl2c"},
+ {c:"rules", t:"HI", en:"Mess rules (Hindi)",    hi:"मेस नियम (हिन्दी)",   se:"Official guidelines", sh:"आधिकारिक दिशानिर्देश", id:"15IzNwthuX4qIMSuPsQLxKC2fxeT2XQMx"},
+ {c:"notices", t:"EN", en:"Mess committee and rate list", hi:"मेस कमेटी एवं रेट लिस्ट", se:"Approved rates and contacts", sh:"स्वीकृत दरें और संपर्क", id:"YOUR_COMMITTEE_FILE_ID"},
+ {c:"notices", t:"HI", en:"Mess off and rebate notice",   hi:"मेस ऑफ / रिबेट सूचना", se:"How to apply for mess off", sh:"मेस ऑफ आवेदन कैसे करें", id:"YOUR_NOTICE_HI_FILE_ID"}
+];
+
+const FAQ = [
+ {en:["How do I skip a meal?","Open Today, tap Skip a meal, and fill the form before the cut-off time in the rules."], hi:["भोजन कैसे छोड़ें?","Today में “भोजन छोड़ें” दबाएं और नियमों में दिए समय से पहले फॉर्म भरें।"]},
+ {en:["How is my rebate calculated?","Rebate depends on the days you were away. Check the rules PDF for the minimum days and the per-day rate."], hi:["रिबेट कैसे बनता है?","रिबेट आपकी अनुपस्थिति के दिनों पर निर्भर है। न्यूनतम दिन और दर नियम PDF में देखें।"]},
+ {en:["Can I bring a guest?","Yes. Send a guest request before the meal. Guest charges are listed in the rate list."], hi:["क्या मैं अतिथि ला सकता हूँ?","हाँ। भोजन से पहले अतिथि अनुरोध भेजें। शुल्क रेट लिस्ट में है।"]},
+ {en:["Where can I see the mess accounts?","Open Docs, then the Monthly accounts filter. Every month’s income and expense sheet is there."], hi:["मेस का हिसाब कहाँ देखें?","Docs खोलें और मासिक हिसाब फ़िल्टर चुनें। हर महीने की शीट वहाँ है।"]}
+];
+/* ================= END OF EDIT SECTION ================= */
+
+const T = {
+ en:{title:"Hostel Mess Hub",today:"Today",menu:"Menu",docs:"Docs",help:"Help",quick:"Quick actions",week:"Weekly menu",docsT:"Documents",faq:"Help and rules",
+  search:"Search documents (e.g. November, rules)",back:"Back",open:"Open full screen",none:"No document matches your search.",
+  now:"Serving now",next:"Next meal",left:"ends in",starts:"starts in",tomorrow:"tomorrow",
+  cats:{all:"All",accounts:"Monthly accounts",menu:"Menu",rules:"Rules",notices:"Notices"},
+  acts:{skip:["⏭️","Skip a meal"],guest:["👥","Guest meal"],feedback:["⭐","Rate the food"],complaint:["📣","Complaint"],whatsapp:["💬","Mess WhatsApp"]},
+  nolink:"This link isn’t set up yet. Add it in the LINKS section.",nofile:"This file isn’t uploaded yet. Add its Drive ID.",h:"h",m:"m"},
+ hi:{title:"हॉस्टल मेस हब",today:"आज",menu:"मेन्यू",docs:"दस्तावेज़",help:"मदद",quick:"त्वरित कार्य",week:"साप्ताहिक मेन्यू",docsT:"दस्तावेज़",faq:"मदद और नियम",
+  search:"दस्तावेज़ खोजें (जैसे नवंबर, नियम)",back:"वापस",open:"फुल स्क्रीन में खोलें",none:"कोई दस्तावेज़ नहीं मिला।",
+  now:"अभी चल रहा है",next:"अगला भोजन",left:"समाप्त होगा",starts:"शुरू होगा",tomorrow:"कल",
+  cats:{all:"सभी",accounts:"मासिक हिसाब",menu:"मेन्यू",rules:"नियम",notices:"सूचनाएं"},
+  acts:{skip:["⏭️","भोजन छोड़ें"],guest:["👥","अतिथि भोजन"],feedback:["⭐","खाने को रेट करें"],complaint:["📣","शिकायत"],whatsapp:["💬","मेस WhatsApp"]},
+  nolink:"यह लिंक अभी सेट नहीं है। LINKS में जोड़ें।",nofile:"यह फ़ाइल अभी अपलोड नहीं है। Drive ID जोड़ें।",h:"घं",m:"मि"}
+};
+
+let lang="en", cat="all", day=(new Date().getDay()+6)%7, view="today";
+try{lang=localStorage.getItem("lang")||"en"}catch(e){}
+const $=id=>document.getElementById(id);
+const parts=s=>{const p=s.split("|");return (lang==="hi"?p[1]:p[0]).split(",").map(x=>x.trim())};
+const hhmm=a=>a[0]*60+a[1];
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2600)}
+function dur(min){const h=Math.floor(min/60),m=min%60,x=T[lang];return (h?h+x.h+" ":"")+m+x.m}
+
+function currentMeal(){
+  const d=new Date(), now=d.getHours()*60+d.getMinutes(), today=(d.getDay()+6)%7;
+  for(const m of MEALS){ if(now>=hhmm(m.s)&&now<hhmm(m.e)) return {m,day:today,on:true,min:hhmm(m.e)-now}; }
+  for(const m of MEALS){ if(now<hhmm(m.s)) return {m,day:today,on:false,min:hhmm(m.s)-now}; }
+  return {m:MEALS[0],day:(today+1)%7,on:false,min:1440-now+hhmm(MEALS[0].s),tm:true};
+}
+function renderHero(){
+  const x=T[lang], c=currentMeal();
+  $("h-label").textContent=c.on?x.now:x.next+(c.tm?" · "+x.tomorrow:"");
+  $("h-meal").textContent=c.m[lang];
+  $("h-count").textContent=(c.on?x.left:x.starts)+" "+dur(c.min);
+  $("h-items").innerHTML=parts(MENU[c.day][c.m.k]).map(i=>`<span class="chip">${i}</span>`).join("");
+}
+function renderActions(){
+  const x=T[lang];
+  $("actions").innerHTML=Object.keys(x.acts).map(k=>`<button class="act" data-k="${k}"><span class="i">${x.acts[k][0]}</span>${x.acts[k][1]}</button>`).join("");
+  document.querySelectorAll(".act").forEach(b=>b.onclick=()=>{const u=LINKS[b.dataset.k];u?window.open(u,"_blank","noopener"):toast(T[lang].nolink)});
+}
+function renderMenu(){
+  const x=T[lang], c=currentMeal(), tdy=(new Date().getDay()+6)%7;
+  $("days").innerHTML=DAYS[lang].map((n,i)=>`<button class="${i===day?"on ":""}${i===tdy?"today":""}" data-i="${i}">${n}</button>`).join("");
+  $("days").querySelectorAll("button").forEach(b=>b.onclick=()=>{day=+b.dataset.i;renderMenu()});
+  $("meals").innerHTML=MEALS.map(m=>{
+    const isNow=c.on&&c.m.k===m.k&&day===tdy, p=n=>String(n).padStart(2,"0");
+    return `<div class="meal ${isNow?"now":""}"><h3>${m[lang]}<em>${p(m.s[0])}:${p(m.s[1])} – ${p(m.e[0])}:${p(m.e[1])}</em></h3><p>${parts(MENU[day][m.k]).join(" · ")}</p></div>`;
+  }).join("");
+}
+function renderDocs(){
+  const x=T[lang], q=$("q").value.trim().toLowerCase();
+  $("q").placeholder=x.search;
+  $("cats").innerHTML=Object.keys(x.cats).map(k=>`<button class="${k===cat?"on":""}" data-k="${k}">${x.cats[k]}</button>`).join("");
+  $("cats").querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.k;renderDocs()});
+  const list=PDFS.map((p,i)=>({p,i})).filter(({p})=>(cat==="all"||p.c===cat)&&(!q||(p.en+p.hi+p.se+p.sh+p.t).toLowerCase().includes(q)));
+  $("doclist").innerHTML=list.length?list.map(({p,i})=>`<button class="doc" data-i="${i}"><span class="i">📄</span><span><b>${lang==="hi"?p.hi:p.en}</b><small>${lang==="hi"?p.sh:p.se}</small></span><span class="tag">${p.t==="BOTH"?"EN / हिं":p.t==="HI"?"हिन्दी":"English"}</span></button>`).join(""):`<div class="empty">${x.none}</div>`;
+  $("doclist").querySelectorAll(".doc").forEach(b=>b.onclick=()=>openDoc(+b.dataset.i));
+}
+function openDoc(i){
+  const p=PDFS[i], x=T[lang];
+  if(p.id.startsWith("YOUR_")){toast(x.nofile);return}
+  $("vtitle").textContent=lang==="hi"?p.hi:p.en;
+  $("frame").src=`https://drive.google.com/file/d/${p.id}/preview`;
+  $("vopen").href=`https://drive.google.com/file/d/${p.id}/view`;
+  $("viewer").classList.add("on");
+}
+function closeDoc(){$("viewer").classList.remove("on");$("frame").src="about:blank"}
+function renderFaq(){$("faq").innerHTML=FAQ.map(f=>`<details><summary>${f[lang][0]}</summary><p>${f[lang][1]}</p></details>`).join("")}
+function renderText(){
+  const x=T[lang];
+  $("t-title").textContent=x.title;$("t-quick").textContent=x.quick;$("t-week").textContent=x.week;$("t-docs").textContent=x.docsT;$("t-faq").textContent=x.faq;
+  $("n-today").textContent=x.today;$("n-menu").textContent=x.menu;$("n-docs").textContent=x.docs;$("n-help").textContent=x.help;
+  $("vback").textContent="← "+x.back;$("vopen").textContent=x.open;
+  document.documentElement.lang=lang;
+  $("l-en").classList.toggle("on",lang==="en");$("l-hi").classList.toggle("on",lang==="hi");
+}
+function renderAll(){renderText();renderHero();renderActions();renderMenu();renderDocs();renderFaq()}
+function route(){
+  const h=location.hash.slice(1);view=["today","menu","docs","help"].includes(h)?h:"today";
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===view));
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
+  window.scrollTo(0,0);
+}
+function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}renderAll()}
+$("l-en").onclick=()=>setLang("en");$("l-hi").onclick=()=>setLang("hi");
+$("q").oninput=renderDocs;$("vback").onclick=closeDoc;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDoc()});
+window.addEventListener("hashchange",route);
+renderAll();route();setInterval(renderHero,30000);
+</script>
+</body>
+</html>
