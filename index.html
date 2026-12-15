@@ -502,7 +502,7 @@ iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;backgro
   <a href="#today" data-v="today"><span>🏠</span><b id="n-today">Today</b></a>
   <a href="#menu" data-v="menu"><span>🍽️</span><b id="n-menu">Menu</b></a>
   <a href="#docs" data-v="docs"><span>📄</span><b id="n-docs">Docs</b></a>
-  <a href="#skip" data-v="skip"><span>⏭️</span><b id="n-skip">Mess Off</b></a>
+  <a href="#skip" data-v="skip" id="mn-skip"><span>⏭️</span><b id="n-skip">Mess Off</b></a>
   <a href="#help" data-v="help"><span>💬</span><b id="n-help">Help</b></a>
 </nav>
 
@@ -520,25 +520,21 @@ iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;backgro
 
 <script>
 /* ================= 1. EDIT THIS SECTION ONLY ================= */
-// Ready for your authentication integration later:
 const AUTH_CONFIG = {
-  enabled: false, // Set to true when connecting login/PIN auth
+  enabled: false,
   getUser: () => {
-    // Later return { name: "Mayank Purohit", room: "104", role: "secretary" }
     try { return JSON.parse(localStorage.getItem("mess_user") || "null"); } catch(e) { return null; }
   }
 };
 
-// Optional external Google Form / WhatsApp links (leave "" to use built-in pages)
 const LINKS = {
-  skip:     "https://forms.gle/8M1oYKgSYd3kHUGe8",   // Optional external Google Form URL
-  guest:    "https://forms.gle/rGbia9gnUFh19YhU7",   // Optional external Google Form URL
-  feedback: "",   // Optional external Google Form URL
-  complaint:"",   // Optional external Google Form URL
-  whatsapp: ""    // e.g. "https://wa.me/91XXXXXXXXXX" or group invite URL
+  skip:     "https://forms.gle/8M1oYKgSYd3kHUGe8",
+  guest:    "https://forms.gle/rGbia9gnUFh19YhU7",
+  feedback: "",
+  complaint:"",
+  whatsapp: ""
 };
 
-// Meal timings (24-hour format)
 const MEALS = [
   {k:"b", en:"Breakfast",     hi:"नाश्ता",        s:[7,30],  e:[9,30]},
   {k:"l", en:"Lunch",         hi:"दोपहर का भोजन", s:[12,0],  e:[14,0]},
@@ -546,7 +542,6 @@ const MEALS = [
   {k:"d", en:"Dinner",        hi:"रात का भोजन",   s:[19,30], e:[21,30]}
 ];
 
-// Weekly menu. Format "English|हिन्दी", separate items with commas. Index 0 = Monday.
 const MENU = [
   {b:"Poha, Tea|पोहा, चाय", l:"Dal, Rice, Roti, Aloo Gobhi|दाल, चावल, रोटी, आलू गोभी", s:"Samosa, Tea|समोसा, चाय", d:"Rajma, Rice, Roti, Salad|राजमा, चावल, रोटी, सलाद"},
   {b:"Paratha, Curd|पराठा, दही", l:"Kadhi, Rice, Roti|कढ़ी, चावल, रोटी", s:"Biscuits, Tea|बिस्कुट, चाय", d:"Mix Veg, Dal, Roti|मिक्स वेज, दाल, रोटी"},
@@ -558,7 +553,6 @@ const MENU = [
 ];
 const DAYS = {en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], hi:["सोम","मंगल","बुध","गुरु","शुक्र","शनि","रवि"]};
 
-// PDFs Library
 const PDFS = [
   {c:"accounts", t:"BOTH", en:"November 2026 income and expenses", hi:"नवंबर 2026 आय एवं व्यय", se:"Monthly balance sheet & charts", sh:"मासिक बैलेंस शीट और ग्राफ", id:"1q8kMgwPN41PlYJvIV7JybPyONPEz9TxY"},
   {c:"accounts", t:"BOTH", en:"October 2026 income and expenses",  hi:"अक्टूबर 2026 आय एवं व्यय", se:"Monthly balance sheet & charts", sh:"मासिक बैलेंस शीट और ग्राफ", id:"1JS-RTqTz8L3CGkjd2iADmfHI1ImdCeo3"},
@@ -638,6 +632,19 @@ function toast(msg){
 }
 function dur(min){const h=Math.floor(min/60),m=min%60,x=T[lang];return (h?h+x.h+" ":"")+m+x.m}
 
+function handleFormAction(k){
+  if(k==="accounts"){ cat="accounts"; location.hash="#docs"; renderDocs(); return true; }
+  if(k==="whatsapp"){
+    LINKS.whatsapp ? window.open(LINKS.whatsapp,"_blank","noopener") : toast(T[lang].nolink);
+    return true;
+  }
+  if(LINKS[k]){
+    window.open(LINKS[k],"_blank","noopener");
+    return true;
+  }
+  return false;
+}
+
 function currentMeal(){
   const d=new Date(), now=d.getHours()*60+d.getMinutes(), today=(d.getDay()+6)%7;
   for(const m of MEALS){ if(now>=hhmm(m.s)&&now<hhmm(m.e)) return {m,day:today,on:true,min:hhmm(m.e)-now}; }
@@ -664,13 +671,7 @@ function renderActions(){
 
   document.querySelectorAll(".act").forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
-    if(k==="accounts"){ cat="accounts"; location.hash="#docs"; renderDocs(); return; }
-    if(k==="whatsapp"){
-      LINKS.whatsapp ? window.open(LINKS.whatsapp,"_blank","noopener") : toast(T[lang].nolink);
-      return;
-    }
-    if(LINKS[k]){ window.open(LINKS[k],"_blank","noopener"); return; }
-    location.hash="#"+k;
+    if(!handleFormAction(k)) location.hash="#"+k;
   });
 }
 
@@ -732,7 +733,6 @@ function populateFormOptions(){
   $("g-meal").innerHTML=opts;
   $("fb-meal").innerHTML=opts;
 
-  // Show external Google Form shortcut if provided in LINKS
   ["skip","guest","feedback","complaint"].forEach(k=>{
     const el=$("ext-"+k);
     if(el){
@@ -742,7 +742,15 @@ function populateFormOptions(){
   });
   if(LINKS.whatsapp) $("wa-btn").href=LINKS.whatsapp;
 
-  // Autofill from AUTH_CONFIG if logged in
+  // Direct Google Form behavior for Guest & Mess Off menu links
+  ["dn-skip","mn-skip"].forEach(id=>{
+    const el=$(id);
+    if(el) el.onclick=(e)=>{ if(LINKS.skip){ e.preventDefault(); window.open(LINKS.skip,"_blank","noopener"); } };
+  });
+  if($("dn-guest")){
+    $("dn-guest").onclick=(e)=>{ if(LINKS.guest){ e.preventDefault(); window.open(LINKS.guest,"_blank","noopener"); } };
+  }
+
   const u=AUTH_CONFIG.getUser();
   if(u){
     if(u.name){ $("s-name").value=u.name; $("g-host").value=u.name; }
